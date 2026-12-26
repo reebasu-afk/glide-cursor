@@ -1,0 +1,8 @@
+# Built by build.ps1
+obj/
+*.exe
+
+# Personal settings and logs
+glide.ini
+glide.log
+glide-report.txt
