@@ -1,0 +1,84 @@
+    <Style x:Key="Ring"><Setter Property="Control.Template"><Setter.Value><ControlTemplate>
+      <Rectangle Margin="-4" RadiusX="12" RadiusY="12" Stroke="#0A6FD8" StrokeThickness="2"/></ControlTemplate></Setter.Value></Setter></Style>
+    <Style x:Key="Primary" TargetType="Button">
+      <Setter Property="FocusVisualStyle" Value="{StaticResource Ring}"/><Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Background" Value="#14202E"/><Setter Property="Foreground" Value="White"/><Setter Property="FontSize" Value="18"/><Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+        <Border x:Name="b" Background="{TemplateBinding Background}" CornerRadius="10" Padding="30,12,30,14"><ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+        <ControlTemplate.Triggers>
+          <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="Background" Value="#2A3B50"/></Trigger>
+          <Trigger Property="IsEnabled" Value="False"><Setter TargetName="b" Property="Background" Value="#5A6A7D"/></Trigger>
+        </ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <Style x:Key="Quiet" TargetType="Button" BasedOn="{StaticResource Primary}">
+      <Setter Property="Background" Value="#D3DDE8"/><Setter Property="Foreground" Value="#14202E"/><Setter Property="FontSize" Value="16"/><Setter Property="FontWeight" Value="Normal"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+        <Border x:Name="b" Background="{TemplateBinding Background}" CornerRadius="9" Padding="18,9,18,11"><ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+        <ControlTemplate.Triggers>
+          <MultiTrigger><MultiTrigger.Conditions><Condition Property="IsMouseOver" Value="True"/><Condition Property="Tag" Value="{x:Null}"/></MultiTrigger.Conditions><Setter TargetName="b" Property="Background" Value="#C2CFDD"/></MultiTrigger>
+          <Trigger Property="Tag" Value="on"><Setter TargetName="b" Property="Background" Value="#14202E"/><Setter Property="Foreground" Value="White"/></Trigger>
+        </ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <Style x:Key="Word" TargetType="Button">
+      <Setter Property="FocusVisualStyle" Value="{StaticResource Ring}"/><Setter Property="Cursor" Value="Hand"/><Setter Property="Foreground" Value="#14202E"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+        <Grid><Border x:Name="b" Background="#01FFFFFF" CornerRadius="6,6,0,0"/>
+          <ContentPresenter Margin="5,0,5,5"/>
+          <Rectangle x:Name="l" Height="3" VerticalAlignment="Bottom"><Rectangle.Fill><DrawingBrush TileMode="Tile" Viewport="0,0,7,3" ViewportUnits="Absolute" Viewbox="0,0,7,3" ViewboxUnits="Absolute"><DrawingBrush.Drawing><GeometryDrawing Brush="#70869D" Geometry="M0,0 H3 V3 H0 Z"/></DrawingBrush.Drawing></DrawingBrush></Rectangle.Fill></Rectangle></Grid>
+        <ControlTemplate.Triggers>
+          <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="Background" Value="#F4F7FA"/></Trigger>
+          <Trigger Property="Tag" Value="on"><Setter TargetName="b" Property="Background" Value="White"/><Setter TargetName="l" Property="Fill" Value="#14202E"/></Trigger>
+        </ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <Style x:Key="Chrome" TargetType="Button">
+      <Setter Property="WindowChrome.IsHitTestVisibleInChrome" Value="True"/><Setter Property="Width" Value="48"/><Setter Property="Height" Value="40"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+        <Border x:Name="b" Background="#01FFFFFF"><ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+        <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="Background" Value="#CBD7E3"/></Trigger></ControlTemplate.Triggers>
+      </ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <Style TargetType="CheckBox">
+      <Setter Property="FocusVisualStyle" Value="{StaticResource Ring}"/><Setter Property="Cursor" Value="Hand"/><Setter Property="Foreground" Value="#14202E"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="CheckBox">
+        <StackPanel Orientation="Horizontal" Background="#01FFFFFF">
+          <Border x:Name="b" Width="22" Height="22" CornerRadius="6" BorderThickness="2" BorderBrush="#52657A" Background="White" VerticalAlignment="Center">
+            <Path x:Name="p" Data="M4,9 L8,13 L14.5,5" Stroke="White" StrokeThickness="2.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Visibility="Hidden"/></Border>
+          <ContentPresenter Margin="11,8,0,10" VerticalAlignment="Center"/></StackPanel>
+        <ControlTemplate.Triggers><Trigger Property="IsChecked" Value="True"><Setter TargetName="b" Property="Background" Value="#0A6FD8"/><Setter TargetName="b" Property="BorderBrush" Value="#0A6FD8"/><Setter TargetName="p" Property="Visibility" Value="Visible"/></Trigger></ControlTemplate.Triggers>
+      </ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <Style x:Key="Switch" TargetType="CheckBox">
+      <Setter Property="FocusVisualStyle" Value="{StaticResource Ring}"/><Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="CheckBox">
+        <Grid Width="46" Height="26"><Border x:Name="b" CornerRadius="13" Background="#70869D"/><Ellipse x:Name="k" Width="18" Height="18" Fill="White" HorizontalAlignment="Left" Margin="4,0"/></Grid>
+        <ControlTemplate.Triggers>
+          <Trigger Property="IsChecked" Value="True"><Setter TargetName="b" Property="Background" Value="#0A6FD8"/><Setter TargetName="k" Property="HorizontalAlignment" Value="Right"/></Trigger>
+          <Trigger Property="IsEnabled" Value="False"><Setter TargetName="b" Property="Opacity" Value=".45"/></Trigger>
+        </ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <Style x:Key="Tile" TargetType="Button">
+      <Setter Property="FocusVisualStyle" Value="{StaticResource Ring}"/><Setter Property="Cursor" Value="Hand"/><Setter Property="Foreground" Value="#14202E"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+        <Border x:Name="b" CornerRadius="9" Background="#01FFFFFF"><ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+        <ControlTemplate.Triggers>
+          <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="Background" Value="#DCE5EE"/></Trigger>
+          <Trigger Property="Tag" Value="on"><Setter TargetName="b" Property="Background" Value="White"/></Trigger>
+        </ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <Style x:Key="Link" TargetType="Button">
+      <Setter Property="FocusVisualStyle" Value="{StaticResource Ring}"/><Setter Property="Cursor" Value="Hand"/><Setter Property="Foreground" Value="#0B5CAD"/><Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+        <Border Background="#01FFFFFF" Padding="0,8,0,10"><ContentPresenter x:Name="c"/></Border>
+        <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="c" Property="Opacity" Value=".7"/></Trigger></ControlTemplate.Triggers>
+      </ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <Style TargetType="Slider">
+      <Setter Property="FocusVisualStyle" Value="{StaticResource Ring}"/><Setter Property="IsMoveToPointEnabled" Value="True"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Slider">
+        <Grid Height="34" Background="#01FFFFFF"><Border Height="4" CornerRadius="2" Background="#A9BACB" VerticalAlignment="Center"/>
+          <Track x:Name="PART_Track">
+            <Track.DecreaseRepeatButton><RepeatButton Command="Slider.DecreaseLarge" Focusable="False"><RepeatButton.Template><ControlTemplate><Grid Background="#01FFFFFF"><Border Height="4" CornerRadius="2" Background="#0A6FD8" VerticalAlignment="Center"/></Grid></ControlTemplate></RepeatButton.Template></RepeatButton></Track.DecreaseRepeatButton>
+            <Track.Thumb><Thumb><Thumb.Template><ControlTemplate><Ellipse Width="20" Height="20" Fill="#0A6FD8" Stroke="White" StrokeThickness="3"/></ControlTemplate></Thumb.Template></Thumb></Track.Thumb>
+            <Track.IncreaseRepeatButton><RepeatButton Command="Slider.IncreaseLarge" Focusable="False"><RepeatButton.Template><ControlTemplate><Grid Background="#01FFFFFF"/></ControlTemplate></RepeatButton.Template></RepeatButton></Track.IncreaseRepeatButton>
+          </Track></Grid></ControlTemplate></Setter.Value></Setter>
+    </Style>
