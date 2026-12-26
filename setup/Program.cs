@@ -80,6 +80,7 @@ namespace GlideSetup
         readonly Choice _color, _width, _speed, _stretch, _blink;
         readonly TextBlock _demo;
         readonly Rectangle _caret;
+        Action<Choice> _preview = delegate { };
 
         T Get<T>(string n) where T : class { return Window.FindName(n) as T; }
 
@@ -175,6 +176,7 @@ namespace GlideSetup
                     c.Picked = n;
                     Label(c);
                     for (int k = 0; k < p.Children.Count; k++) ((Button)p.Children[k]).Tag = k == n ? "on" : null;
+                    _preview(c);
                 };
                 p.Children.Add(b);
             }
@@ -227,11 +229,30 @@ namespace GlideSetup
 
         void Animate()
         {
-            bool still = !SystemParameters.ClientAreaAnimation;
+            bool still = !SystemParameters.ClientAreaAnimation; // then it only moves when a choice is clicked
             _demo.Text = Lines[0];
             double a = -1, va = 0, b = 0, vb = 0, last = 0, moved = 0, next = 2.6;
             int line = 0; bool erasing = true;
             var clock = Stopwatch.StartNew();
+            // Clicking a choice shows it at once: the cursor runs back to the start and hops along word by word,
+            // or for blinking, rests where it is.
+            var stops = new List<double>();
+            double began = 0, until = 0;
+            _preview = delegate(Choice c)
+            {
+                string t = _demo.Text = Lines[line];
+                double now = clock.Elapsed.TotalSeconds;
+                stops.Clear();
+                if (c != _blink)
+                {
+                    stops.Add(3);
+                    for (int i = 1; i <= t.Length; i++) if (i == t.Length || t[i] == ' ') stops.Add(Measure(t.Substring(0, i)) + 3);
+                }
+                began = now;
+                moved = c == _blink ? now - 0.3 : now;
+                until = now + (c == _blink ? 4 : stops.Count * Hop + 0.4);
+                erasing = true; next = until + 2;
+            };
             EventHandler tick = delegate
             {
                 double now = clock.Elapsed.TotalSeconds, dt = Math.Min(0.03, now - last);
@@ -244,20 +265,28 @@ namespace GlideSetup
                     else if (t.Length < Lines[line].Length) { _demo.Text = Lines[line].Substring(0, t.Length + 1); next = now + 0.085; }
                     else { erasing = true; next = now + 2.6; }
                 }
-                var ft = new FormattedText(_demo.Text, System.Globalization.CultureInfo.InvariantCulture, FlowDirection.LeftToRight,
-                    new Typeface(_demo.FontFamily, _demo.FontStyle, _demo.FontWeight, _demo.FontStretch), _demo.FontSize, Brushes.Black, VisualTreeHelper.GetDpi(_demo).PixelsPerDip);
-                double target = ft.WidthIncludingTrailingWhitespace + 3, w = Number(_speed);
-                if (a < 0 || still) { a = b = target; va = vb = 0; }
+                bool showing = now < until, rest = still && !showing;
+                int hop = (int)((now - began) / Hop);
+                double target = showing && hop < stops.Count ? stops[hop] : Measure(_demo.Text) + 3, w = Number(_speed);
+                if (a < 0 || rest) { a = b = target; va = vb = 0; }
                 else { Step(ref a, ref va, target, w, dt); Step(ref b, ref vb, target, w * (1 - Number(_stretch) * 0.007), dt); }
-                double thick = Number(_width) * 1.6 + 0.8;
+                double thick = Number(_width) * 3; // the headline is about three times the size of normal text
                 Canvas.SetLeft(_caret, Math.Min(a, b));
                 _caret.Width = thick + Math.Min(62 * Number(_stretch) * 0.0075, Math.Abs(a - b));
                 _caret.Fill = CaretBrush();
-                _caret.Opacity = _blink.Value == "0" || still ? 1 : Blink(now - moved);
+                _caret.Opacity = _blink.Value == "0" || rest ? 1 : Blink(now - moved);
                 if (Math.Abs(b - target) > 0.3) moved = now;
             };
             CompositionTarget.Rendering += tick;
             Window.Closed += delegate { CompositionTarget.Rendering -= tick; };
+        }
+
+        const double Hop = 0.42; // seconds; long enough for the slowest choice to arrive
+
+        double Measure(string t)
+        {
+            return new FormattedText(t, System.Globalization.CultureInfo.InvariantCulture, FlowDirection.LeftToRight,
+                new Typeface(_demo.FontFamily, _demo.FontStyle, _demo.FontWeight, _demo.FontStretch), _demo.FontSize, Brushes.Black, VisualTreeHelper.GetDpi(_demo).PixelsPerDip).WidthIncludingTrailingWhitespace;
         }
 
         static double Number(Choice c) { double d; return double.TryParse(c.Value, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out d) ? d : 1; }
