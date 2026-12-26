@@ -1,0 +1,62 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Glide Setup" Width="780" Height="560" ResizeMode="CanMinimize" WindowStyle="None" WindowStartupLocation="CenterScreen"
+        Background="#E8EEF4" Foreground="#14202E" FontFamily="Segoe UI Variable Display, Segoe UI" FontSize="16"
+        UseLayoutRounding="True" TextOptions.TextFormattingMode="Ideal">
+  <WindowChrome.WindowChrome>
+    <WindowChrome CaptionHeight="52" ResizeBorderThickness="0" GlassFrameThickness="0,0,0,1" CornerRadius="0"/>
+  </WindowChrome.WindowChrome>
+  <Window.Resources><!--theme--></Window.Resources>
+  <Grid>
+    <DockPanel Height="52" VerticalAlignment="Top" LastChildFill="False">
+      <Canvas Width="22" Height="22" Margin="40,8,10,0">
+        <Line X1="3" Y1="4" X2="3" Y2="18" Stroke="#0A6FD8" Opacity=".3" StrokeThickness="4" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+        <Line X1="10" Y1="4" X2="10" Y2="18" Stroke="#0A6FD8" Opacity=".6" StrokeThickness="4" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+        <Line X1="18" Y1="3" X2="18" Y2="19" Stroke="#0A6FD8" StrokeThickness="4" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+      </Canvas>
+      <TextBlock Text="Glide" FontWeight="SemiBold" FontSize="17" VerticalAlignment="Center" Margin="0,6,0,0"/>
+      <Button x:Name="CloseBtn" DockPanel.Dock="Right" Style="{StaticResource Chrome}" VerticalAlignment="Top" AutomationProperties.Name="Close"><Path Data="M0,0 L10,10 M10,0 L0,10" Stroke="#14202E" StrokeThickness="1.3"/></Button>
+      <Button x:Name="MinBtn" DockPanel.Dock="Right" Style="{StaticResource Chrome}" VerticalAlignment="Top" AutomationProperties.Name="Minimize"><Path Data="M0,5 H10" Stroke="#14202E" StrokeThickness="1.3"/></Button>
+    </DockPanel>
+
+    <Grid x:Name="Welcome" Margin="40,84,40,36">
+      <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+      <Grid Height="84" ClipToBounds="False">
+        <TextBlock x:Name="Demo" FontSize="56" FontWeight="SemiBold" VerticalAlignment="Center" HorizontalAlignment="Left"/>
+        <Canvas><Rectangle x:Name="DemoCaret" Width="4" Height="62" Canvas.Top="13" RadiusX="2" RadiusY="2" Fill="#0A84FF"/></Canvas>
+      </Grid>
+      <WrapPanel x:Name="Sentence" Grid.Row="1" Margin="-4,26,0,16"/>
+      <StackPanel x:Name="Options" Grid.Row="2" Orientation="Horizontal" MinHeight="44"/>
+      <TextBlock x:Name="Note" Grid.Row="3" VerticalAlignment="Bottom" Margin="0,0,0,16" TextWrapping="Wrap" Foreground="#A32B16" FontSize="16"/>
+      <DockPanel Grid.Row="4" LastChildFill="False">
+        <StackPanel><CheckBox x:Name="AutoStart" Content="Start with Windows"/><TextBlock x:Name="Fine" Text="Installs just for you. No administrator password needed." FontSize="14" Foreground="#43546A" Margin="0,2,0,0"/></StackPanel>
+        <Button x:Name="InstallBtn" DockPanel.Dock="Right" Style="{StaticResource Primary}" Content="Install" MinWidth="150" VerticalAlignment="Bottom" IsDefault="True"/>
+      </DockPanel>
+    </Grid>
+
+    <Grid x:Name="Done" Margin="40,84,40,36" Visibility="Collapsed">
+      <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+      <TextBlock Text="Glide is on." FontSize="56" FontWeight="SemiBold"/>
+      <StackPanel Grid.Row="1" Margin="0,30,0,0">
+        <TextBlock x:Name="TryLabel" Text="This is the real thing. Type something." Foreground="#43546A" Margin="0,0,0,10"/>
+        <Border Background="White" CornerRadius="12" Height="88"><TextBox x:Name="Try" BorderThickness="0" Background="Transparent" FontSize="32" VerticalContentAlignment="Center" Padding="22,0" AutomationProperties.LabeledBy="{Binding ElementName=TryLabel}"/></Border>
+      </StackPanel>
+      <Button x:Name="ReportBtn" Grid.Row="2" Style="{StaticResource Link}" Content="Nothing happening? Make a report" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="0,8,0,0" ToolTip="Shows why Glide has no effect. It lists app names, never what you type."/>
+      <DockPanel Grid.Row="3" LastChildFill="False">
+        <TextBlock Width="430" TextWrapping="Wrap" LineHeight="24" VerticalAlignment="Center" Text="To change how it feels or turn it off, click the three blue lines by the clock. They may be behind the ^ arrow."/>
+        <Button x:Name="DoneBtn" DockPanel.Dock="Right" Style="{StaticResource Primary}" Content="Done" MinWidth="150" VerticalAlignment="Bottom"/>
+      </DockPanel>
+    </Grid>
+
+    <Grid x:Name="Remove" Margin="40,84,40,36" Visibility="Collapsed">
+      <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+      <TextBlock x:Name="RemoveTitle" Text="Remove Glide?" FontSize="56" FontWeight="SemiBold"/>
+      <TextBlock x:Name="RemoveText" Grid.Row="1" Margin="0,22,0,0" FontSize="20" LineHeight="30" TextWrapping="Wrap" Text="Your apps go back to their normal text cursor right away."/>
+      <TextBlock x:Name="RemoveNote" Grid.Row="2" VerticalAlignment="Bottom" Margin="0,0,0,16" TextWrapping="Wrap" Foreground="#A32B16"/>
+      <DockPanel Grid.Row="3" LastChildFill="False">
+        <CheckBox x:Name="KeepSettings" Content="Keep my settings for next time" VerticalAlignment="Bottom"/>
+        <Button x:Name="RemoveBtn" DockPanel.Dock="Right" Style="{StaticResource Primary}" Content="Remove" MinWidth="150"/>
+        <Button x:Name="CancelBtn" DockPanel.Dock="Right" Style="{StaticResource Quiet}" Content="Cancel" Margin="0,0,12,0" IsCancel="True"/>
+      </DockPanel>
+    </Grid>
+  </Grid>
+</Window>
