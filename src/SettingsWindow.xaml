@@ -1,0 +1,53 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Glide settings" Width="900" Height="728" ResizeMode="CanMinimize" WindowStyle="None" WindowStartupLocation="CenterScreen"
+        Background="#E8EEF4" Foreground="#14202E" FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="15" UseLayoutRounding="True">
+  <WindowChrome.WindowChrome><WindowChrome CaptionHeight="52" ResizeBorderThickness="0" GlassFrameThickness="0,0,0,1" CornerRadius="0"/></WindowChrome.WindowChrome>
+  <Window.Resources><!--theme--></Window.Resources>
+  <DockPanel>
+    <DockPanel DockPanel.Dock="Top" Height="52" LastChildFill="False">
+      <TextBlock Text="Glide" FontWeight="SemiBold" FontSize="17" VerticalAlignment="Center" Margin="40,6,0,0"/>
+      <Button x:Name="CloseBtn" DockPanel.Dock="Right" Style="{StaticResource Chrome}" VerticalAlignment="Top" AutomationProperties.Name="Close"><Path Data="M0,0 L10,10 M10,0 L0,10" Stroke="#14202E" StrokeThickness="1.3"/></Button>
+      <Button x:Name="MinBtn" DockPanel.Dock="Right" Style="{StaticResource Chrome}" VerticalAlignment="Top" AutomationProperties.Name="Minimize"><Path Data="M0,5 H10" Stroke="#14202E" StrokeThickness="1.3"/></Button>
+    </DockPanel>
+    <Border DockPanel.Dock="Bottom" Background="#D3DDE8" Padding="40,12,40,14">
+      <StackPanel>
+        <DockPanel LastChildFill="False">
+          <CheckBox x:Name="Auto" Content="Start with Windows" Margin="0,0,28,0"/><CheckBox x:Name="Blink" Content="Blink softly" Margin="0,0,28,0"/><CheckBox x:Name="Recordable" Content="Show in recordings" ToolTipService.ShowOnDisabled="True" ToolTip="Also screen shares and screenshots."/>
+          <Button x:Name="Admin" DockPanel.Dock="Right" Style="{StaticResource Link}" Content="Restart as administrator" VerticalAlignment="Center" ToolTip="Lets Glide work in programs that run as administrator"/>
+        </DockPanel>
+        <DockPanel LastChildFill="False">
+          <CheckBox x:Name="AutoUpdate" Content="Check for updates daily" Margin="0,0,20,0" VerticalAlignment="Center" ToolTip="Asks GitHub for the newest version number. Sends nothing about you."/>
+          <Button x:Name="UpdateBtn" Style="{StaticResource Link}" VerticalAlignment="Center" Margin="0,0,16,0"/><TextBlock x:Name="UpdateText" VerticalAlignment="Center" Foreground="#43546A" Margin="0,0,0,2" AutomationProperties.LiveSetting="Polite"/>
+          <Button x:Name="ReportBtn" DockPanel.Dock="Right" Style="{StaticResource Link}" Content="Make a report" VerticalAlignment="Center" Margin="24,0,0,0" ToolTip="If Glide has no effect, this shows why. It lists app names, never what you type."/>
+        </DockPanel>
+        <DockPanel Margin="0,2,0,0" MinHeight="38"><TextBlock x:Name="OffLabel" VerticalAlignment="Center" Margin="0,0,12,2"/><WrapPanel x:Name="Off" VerticalAlignment="Center"/></DockPanel>
+      </StackPanel>
+    </Border>
+    <Grid Margin="40,14,40,24">
+      <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+      <Grid.ColumnDefinitions><ColumnDefinition Width="320"/><ColumnDefinition Width="44"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+      <DockPanel Grid.ColumnSpan="3" Margin="0,0,0,20"><StackPanel x:Name="Presets" DockPanel.Dock="Right" Orientation="Horizontal"/><TextBlock Text="Find your feel" FontFamily="Segoe UI Variable Display, Segoe UI" FontSize="32" FontWeight="SemiBold" VerticalAlignment="Center"/></DockPanel>
+      <StackPanel Grid.Row="1">
+        <Border Width="320" Height="320" Background="White" CornerRadius="12">
+          <Canvas x:Name="Pad" Width="320" Height="320" Background="#01FFFFFF" Cursor="Hand">
+            <Path Data="M40,0 V320 M80,0 V320 M120,0 V320 M160,0 V320 M200,0 V320 M240,0 V320 M280,0 V320 M0,40 H320 M0,80 H320 M0,120 H320 M0,160 H320 M0,200 H320 M0,240 H320 M0,280 H320" Stroke="#DFE7EF" StrokeThickness="1"/>
+            <TextBlock Text="Stretchy" Canvas.Left="12" Canvas.Top="9" Foreground="#43546A"/><TextBlock Text="Floaty" Canvas.Left="12" Canvas.Bottom="11" Foreground="#43546A"/><TextBlock Text="Snappy" Canvas.Right="12" Canvas.Bottom="11" Foreground="#43546A"/>
+            <Line x:Name="VLine" Y2="320" Stroke="#0A6FD8" Opacity=".45"/><Line x:Name="HLine" X2="320" Stroke="#0A6FD8" Opacity=".45"/>
+            <Ellipse x:Name="Dot" Width="28" Height="28" Fill="#0A6FD8" Stroke="White" StrokeThickness="4"/>
+          </Canvas></Border>
+        <Grid Margin="0,14,0,0"><Grid.ColumnDefinitions><ColumnDefinition Width="76"/><ColumnDefinition/></Grid.ColumnDefinitions><Grid.RowDefinitions><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
+          <TextBlock Text="Speed" VerticalAlignment="Center"/><Slider x:Name="SpeedS" Grid.Column="1" Minimum="0" Maximum="100" SmallChange="2" LargeChange="10" AutomationProperties.Name="Speed"/>
+          <TextBlock Text="Stretch" Grid.Row="1" VerticalAlignment="Center"/><Slider x:Name="StretchS" Grid.Row="1" Grid.Column="1" Minimum="0" Maximum="100" SmallChange="2" LargeChange="10" AutomationProperties.Name="Stretch"/></Grid>
+      </StackPanel>
+      <DockPanel Grid.Row="1" Grid.Column="2" LastChildFill="True">
+        <StackPanel DockPanel.Dock="Bottom">
+          <TextBlock x:Name="TryLabel" Text="Try it with your own typing" FontSize="17" FontWeight="SemiBold" Margin="0,0,0,10"/>
+          <Border Background="White" CornerRadius="12" Height="76"><TextBox x:Name="Try" Text="Smooth as you like" BorderThickness="0" Background="Transparent" FontSize="27" VerticalContentAlignment="Center" Padding="18,0" AutomationProperties.LabeledBy="{Binding ElementName=TryLabel}"/></Border>
+          <Button x:Name="Jump" Style="{StaticResource Quiet}" Content="Jump across the line" HorizontalAlignment="Left" Margin="0,12,0,0"/>
+        </StackPanel>
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8"><TextBlock x:Name="Ms" DockPanel.Dock="Right" Foreground="#43546A" VerticalAlignment="Bottom"/><TextBlock Text="One jump, frame by frame" FontSize="17" FontWeight="SemiBold"/></DockPanel>
+        <Canvas x:Name="Film" Width="456" Height="180" VerticalAlignment="Top" HorizontalAlignment="Left"/>
+      </DockPanel>
+    </Grid>
+  </DockPanel>
+</Window>
