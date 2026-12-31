@@ -3,6 +3,6 @@ obj/
 *.exe
 
 # Personal settings and logs
-glide.ini
-glide.log
-glide-report.txt
+glidetype.ini
+glidetype.log
+glidetype-report.txt

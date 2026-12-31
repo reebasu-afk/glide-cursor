@@ -1,4 +1,4 @@
-# Builds Glide.exe with the C# compiler that ships with Windows. No SDK needed.
+# Builds GlideType.exe with the C# compiler that ships with Windows. No SDK needed.
 $ErrorActionPreference = 'Stop'
 $root = $PSScriptRoot
 $obj = Join-Path $root 'obj'
@@ -24,7 +24,7 @@ public class TlbGen : ITypeLibImporterNotifySink {
     [TlbGen]::Run("$env:WINDIR\System32\UIAutomationCore.dll", $obj, 'Interop.UIAutomationClient')
 }
 
-$ico = Join-Path $obj 'glide.ico'
+$ico = Join-Path $obj 'glidetype.ico'
 if (-not (Test-Path $ico)) {
     # Draw the three-line mark at each size Windows asks for and pack them into one .ico file.
     Add-Type -AssemblyName System.Drawing
@@ -48,16 +48,16 @@ if (-not (Test-Path $ico)) {
 }
 
 $net = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319"
-$app = Join-Path $obj 'Glide.exe'
+$app = Join-Path $obj 'GlideType.exe'
 & "$net\csc.exe" /nologo /target:winexe /platform:x64 /optimize+ /unsafe /warn:3 "/win32manifest:$root\src\app.manifest" "/win32icon:$ico" `
     "/link:$interop" "/lib:$net\WPF" /r:PresentationFramework.dll /r:PresentationCore.dll /r:WindowsBase.dll /r:System.Xaml.dll /r:UIAutomationTypes.dll /r:WindowsFormsIntegration.dll `
     "/resource:$root\src\Panel.xaml,Panel.xaml" "/resource:$root\src\SettingsWindow.xaml,SettingsWindow.xaml" "/resource:$root\shared\Theme.xaml,Theme.xaml" `
     /r:Accessibility.dll /r:System.Windows.Forms.dll /r:System.Drawing.dll "/out:$app" "$root\src\*.cs"
-if ($LASTEXITCODE) { throw 'Glide failed to build' }
+if ($LASTEXITCODE) { throw 'GlideType failed to build' }
 
-# The installer is one file: it carries Glide.exe inside it.
+# The installer is one file: it carries GlideType.exe inside it.
 & "$net\csc.exe" /nologo /target:winexe /platform:x64 /optimize+ /warn:3 "/win32manifest:$root\setup\setup.manifest" "/win32icon:$ico" "/lib:$net\WPF" `
     /r:PresentationFramework.dll /r:PresentationCore.dll /r:WindowsBase.dll /r:System.Xaml.dll /r:UIAutomationTypes.dll `
-    "/resource:$app,Glide.exe" "/resource:$root\setup\Window.xaml,Window.xaml" "/resource:$root\shared\Theme.xaml,Theme.xaml" "/out:$root\GlideSetup.exe" "$root\setup\*.cs"
+    "/resource:$app,GlideType.exe" "/resource:$root\setup\Window.xaml,Window.xaml" "/resource:$root\shared\Theme.xaml,Theme.xaml" "/out:$root\GlideTypeSetup.exe" "$root\setup\*.cs"
 if ($LASTEXITCODE) { throw 'The installer failed to build' }
-Write-Host "Built $root\GlideSetup.exe"
+Write-Host "Built $root\GlideTypeSetup.exe"
