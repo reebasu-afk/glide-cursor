@@ -7,26 +7,26 @@ using System.Runtime.InteropServices;
 using System.Threading;
 using Microsoft.Win32;
 
-[assembly: AssemblyTitle("Glide Setup")]
-[assembly: AssemblyProduct("Glide")]
-[assembly: AssemblyVersion("1.0.5.0")]
-[assembly: AssemblyFileVersion("1.0.5.0")]
+[assembly: AssemblyTitle("GlideType Setup")]
+[assembly: AssemblyProduct("GlideType")]
+[assembly: AssemblyVersion("1.1.0.0")]
+[assembly: AssemblyFileVersion("1.1.0.0")]
 [assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8")]
 
-namespace GlideSetup
+namespace GlideTypeSetup
 {
-    /// <summary>Installs and removes Glide for the current user. No administrator rights involved.</summary>
+    /// <summary>Installs and removes GlideType for the current user. No administrator rights involved.</summary>
     static class Installer
     {
-        public const string Version = "1.0.5";
+        public const string Version = "1.1.0";
         const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
         const string UninstallKey = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\";
 
-        public static string Name = "Glide";
-        public static string Dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), @"Programs\Glide");
+        public static string Name = "GlideType";
+        public static string Dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), @"Programs\GlideType");
 
-        public static string Exe { get { return Path.Combine(Dir, "Glide.exe"); } }
-        static string Ini { get { return Path.Combine(Dir, "glide.ini"); } }
+        public static string Exe { get { return Path.Combine(Dir, "GlideType.exe"); } }
+        static string Ini { get { return Path.Combine(Dir, "glidetype.ini"); } }
         static string Remover { get { return Path.Combine(Dir, "Uninstall.exe"); } }
         static string Shortcut { get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), Name + ".lnk"); } }
         public static bool Installed { get { return File.Exists(Exe); } }
@@ -39,13 +39,14 @@ namespace GlideSetup
 
         public static void Install(IDictionary<string, string> settings, bool startWithWindows)
         {
-            QuitGlide();
+            Quit("GlideType");
             Directory.CreateDirectory(Dir);
-            byte[] app = Resource("Glide.exe");
+            byte[] app = Resource("GlideType.exe");
             Retry(delegate { File.WriteAllBytes(Exe, app); });
             string self = Assembly.GetExecutingAssembly().Location;
             if (!string.Equals(self, Remover, StringComparison.OrdinalIgnoreCase)) Retry(delegate { File.Copy(self, Remover, true); });
             WriteSettings(settings);
+            RemoveOldGlide();
             CreateShortcut();
 
             using (RegistryKey k = Registry.CurrentUser.CreateSubKey(RunKey))
@@ -56,7 +57,7 @@ namespace GlideSetup
                 k.SetValue("DisplayName", Name);
                 k.SetValue("DisplayVersion", Version);
                 k.SetValue("DisplayIcon", Exe);
-                k.SetValue("Publisher", "Glide");
+                k.SetValue("Publisher", "GlideType");
                 k.SetValue("InstallLocation", Dir);
                 k.SetValue("UninstallString", "\"" + Remover + "\" --uninstall");
                 k.SetValue("QuietUninstallString", "\"" + Remover + "\" --uninstall --silent");
@@ -71,15 +72,15 @@ namespace GlideSetup
             Process.Start(new ProcessStartInfo(Exe) { UseShellExecute = true, WorkingDirectory = Dir });
             // Only say it is on if it stays on: an antivirus program may close a new app straight away.
             Thread.Sleep(1500);
-            if (Process.GetProcessesByName("Glide").Length == 0)
+            if (Process.GetProcessesByName("GlideType").Length == 0)
                 throw new InvalidOperationException("It was copied, but closed as soon as it started. An antivirus program may have blocked it.");
         }
 
         /// <summary>Removes only what Install put there, and the folder only if nothing else is in it.</summary>
         public static void Uninstall(bool keepSettings)
         {
-            QuitGlide();
-            foreach (string f in new[] { Exe, Remover, Path.Combine(Dir, "glide.log"), Path.Combine(Dir, "glide-report.txt") }) { string x = f; Retry(delegate { File.Delete(x); }); }
+            Quit("GlideType");
+            foreach (string f in new[] { Exe, Remover, Path.Combine(Dir, "glidetype.log"), Path.Combine(Dir, "glidetype-report.txt") }) { string x = f; Retry(delegate { File.Delete(x); }); }
             if (!keepSettings) File.Delete(Ini);
             if (Directory.Exists(Dir) && Directory.GetFileSystemEntries(Dir).Length == 0) Directory.Delete(Dir);
             // Leave entries alone that belong to a copy in another folder.
@@ -98,9 +99,9 @@ namespace GlideSetup
         {
             var d = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
             string file = Ini;
+            if (!File.Exists(file)) file = Path.Combine(OldDir, "glide.ini"); // only our app ever used this file name
             if (!File.Exists(file))
-                foreach (Process p in Process.GetProcessesByName("Glide"))
-                    try { file = Path.Combine(Path.GetDirectoryName(p.MainModule.FileName), "glide.ini"); } catch (Exception) { }
+                foreach (Process p in Running("Glide")) file = Path.Combine(Path.GetDirectoryName(p.MainModule.FileName), "glide.ini");
             try
             {
                 foreach (string line in File.ReadAllLines(file))
@@ -115,7 +116,59 @@ namespace GlideSetup
 
         public static bool StartsWithWindows()
         {
-            using (RegistryKey k = Registry.CurrentUser.OpenSubKey(RunKey)) return k != null && k.GetValue(Name) != null;
+            using (RegistryKey k = Registry.CurrentUser.OpenSubKey(RunKey))
+                return k != null && (k.GetValue(Name) != null || OldInstalled && ((k.GetValue(OldName) as string) ?? "").IndexOf(OldExe, StringComparison.OrdinalIgnoreCase) >= 0);
+        }
+
+        // Until version 1.0.5 GlideType was called Glide. An unrelated app has the same name and even the same folder,
+        // so nothing called Glide is closed, changed or removed unless the file itself proves to be our old app.
+        public static string OldDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), @"Programs\Glide");
+        public static string OldName = "Glide"; // its entries in Windows
+        static string OldExe { get { return Path.Combine(OldDir, "Glide.exe"); } }
+        public static bool OldInstalled { get { return Ours(OldExe, "Glide"); } }
+
+        static bool Ours(string file, string name)
+        {
+            try
+            {
+                AssemblyName n = AssemblyName.GetAssemblyName(file);
+                return n.Name == name && n.Version.Major == 1 && n.Version.Minor == 0 && n.Version.Build <= 5;
+            }
+            catch (Exception) { return false; } // missing, or not a .NET program
+        }
+
+        /// <summary>Our own running copies, under the present or the old name.</summary>
+        static List<Process> Running(string name)
+        {
+            var l = new List<Process>();
+            foreach (Process p in Process.GetProcessesByName(name))
+                try { if (name != "Glide" || Ours(p.MainModule.FileName, name)) l.Add(p); }
+                catch (Exception) { /* another user's, or running as administrator */ }
+            return l;
+        }
+
+        static void RemoveOldGlide()
+        {
+            Quit("Glide");
+            if (!OldInstalled) return;
+            string remover = Path.Combine(OldDir, "Uninstall.exe");
+            bool removerOurs = Ours(remover, "GlideSetup");
+            using (RegistryKey k = Registry.CurrentUser.OpenSubKey(RunKey, true))
+                if (k != null && ((k.GetValue(OldName) as string) ?? "").IndexOf(OldExe, StringComparison.OrdinalIgnoreCase) >= 0) k.DeleteValue(OldName, false);
+            if (removerOurs)
+            {
+                bool listed;
+                using (RegistryKey k = Registry.CurrentUser.OpenSubKey(UninstallKey + OldName))
+                    listed = k != null && ((k.GetValue("UninstallString") as string) ?? "") == "\"" + remover + "\" --uninstall";
+                if (listed)
+                {
+                    Registry.CurrentUser.DeleteSubKeyTree(UninstallKey + OldName, false);
+                    File.Delete(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), OldName + ".lnk"));
+                }
+                Retry(delegate { File.Delete(remover); });
+            }
+            foreach (string f in new[] { "Glide.exe", "glide.ini", "glide.log", "glide-report.txt" }) { string x = Path.Combine(OldDir, f); Retry(delegate { File.Delete(x); }); }
+            if (Directory.GetFileSystemEntries(OldDir).Length == 0) Directory.Delete(OldDir);
         }
 
         static void WriteSettings(IDictionary<string, string> s)
@@ -125,12 +178,11 @@ namespace GlideSetup
             File.WriteAllLines(Ini, lines);
         }
 
-        static void QuitGlide()
+        static void Quit(string name)
         {
-            Process[] running = Process.GetProcessesByName("Glide");
-            if (running.Length == 0) return;
-            try { using (EventWaitHandle e = EventWaitHandle.OpenExisting("Glide.Quit")) e.Set(); }
-            catch (UnauthorizedAccessException) { throw new InvalidOperationException("Glide is running as administrator. Quit it from its icon by the clock, then try again."); }
+            List<Process> running = Running(name);
+            try { using (EventWaitHandle e = EventWaitHandle.OpenExisting(name + ".Quit")) if (running.Count > 0) e.Set(); }
+            catch (UnauthorizedAccessException) { throw new InvalidOperationException(name + " is running as administrator. Quit it from its icon by the clock, then try again."); }
             catch (WaitHandleCannotBeOpenedException) { }
             foreach (Process p in running)
                 try { p.WaitForExit(4000); } catch (Exception) { /* not ours to wait for */ }

@@ -12,7 +12,7 @@ using System.Windows.Media;
 using System.Windows.Shapes;
 using Path = System.IO.Path;
 
-namespace GlideSetup
+namespace GlideTypeSetup
 {
     static class Program
     {
@@ -26,7 +26,7 @@ namespace GlideSetup
             if (remove && from < 0)
             {
                 // A program cannot delete itself, or be waiting, so carry on from a temporary copy and leave.
-                string self = Assembly.GetExecutingAssembly().Location, temp = Path.Combine(Path.GetTempPath(), "GlideUninstall.exe");
+                string self = Assembly.GetExecutingAssembly().Location, temp = Path.Combine(Path.GetTempPath(), "GlideTypeUninstall.exe");
                 File.Copy(self, temp, true);
                 Process.Start(new ProcessStartInfo(temp, "--uninstall --from \"" + Path.GetDirectoryName(self) + "\"" + (silent ? " --silent" : "")) { UseShellExecute = false });
                 return 0;
@@ -39,7 +39,7 @@ namespace GlideSetup
                     else
                     {
                         Dictionary<string, string> s = Installer.CurrentSettings();
-                        Installer.Install(s, Installer.Installed ? Installer.StartsWithWindows() : true);
+                        Installer.Install(s, Installer.Installed || Installer.OldInstalled ? Installer.StartsWithWindows() : true);
                         Installer.Launch();
                     }
                 }
@@ -48,7 +48,7 @@ namespace GlideSetup
             }
             catch (Exception e)
             {
-                if (!silent) MessageBox.Show(e.Message, "Glide Setup");
+                if (!silent) MessageBox.Show(e.Message, "GlideType Setup");
                 return 1;
             }
             finally { if (remove) DeleteSelfLater(); }
@@ -59,7 +59,7 @@ namespace GlideSetup
         static void DeleteSelfLater()
         {
             string self = Assembly.GetExecutingAssembly().Location;
-            if (Path.GetFileName(self) != "GlideUninstall.exe") return;
+            if (Path.GetFileName(self) != "GlideTypeUninstall.exe") return;
             Process.Start(new ProcessStartInfo("cmd.exe", "/c ping -n 3 127.0.0.1 >nul & del \"" + self + "\"") { CreateNoWindow = true, UseShellExecute = false });
         }
     }
@@ -91,7 +91,7 @@ namespace GlideSetup
             Get<Button>("MinBtn").Click += delegate { Window.WindowState = WindowState.Minimized; };
             Get<Button>("CancelBtn").Click += delegate { Window.Close(); };
             Get<Button>("DoneBtn").Click += delegate { Window.Close(); };
-            Get<Button>("ReportBtn").Click += delegate { try { Process.Start(Installer.Exe, "--report"); } catch (Exception e) { MessageBox.Show(Window, "Glide couldn’t be started. " + e.Message, "Glide Setup"); } };
+            Get<Button>("ReportBtn").Click += delegate { try { Process.Start(Installer.Exe, "--report"); } catch (Exception e) { MessageBox.Show(Window, "GlideType couldn’t be started. " + e.Message, "GlideType Setup"); } };
             Get<Button>("RemoveBtn").Click += delegate { Remove(); };
             Get<Button>("InstallBtn").Click += delegate { Install(); };
             _demo = Get<TextBlock>("Demo");
@@ -109,11 +109,12 @@ namespace GlideSetup
             Words(p, "My cursor is "); Word(p, _color); Words(p, " and "); Word(p, _width); Words(p, ". It feels ");
             Word(p, _speed); Words(p, ", "); Word(p, _stretch); Words(p, " as it moves and "); Word(p, _blink); Words(p, ".");
             Open(_speed);
-            if (Installer.Installed) Get<Button>("InstallBtn").Content = "Update";
-            Get<CheckBox>("AutoStart").IsChecked = !Installer.Installed || Installer.StartsWithWindows();
+            if (Installer.Installed || Installer.OldInstalled) Get<Button>("InstallBtn").Content = "Update";
+            if (Installer.OldInstalled) Get<TextBlock>("Fine").Text = "Glide is now called GlideType. This replaces it and keeps your settings.";
+            Get<CheckBox>("AutoStart").IsChecked = !(Installer.Installed || Installer.OldInstalled) || Installer.StartsWithWindows();
             if (Installer.Sandboxed)
             {
-                Note("Please open GlideSetup from File Explorer. Started from inside another app like this, Windows would hide Glide from the rest of your PC.");
+                Note("Please open GlideTypeSetup from File Explorer. Started from inside another app like this, Windows would hide GlideType from the rest of your PC.");
                 Get<Button>("InstallBtn").IsEnabled = false;
             }
             Animate();
@@ -204,7 +205,7 @@ namespace GlideSetup
                 Get<TextBox>("Try").Focus();
                 Get<Button>("InstallBtn").IsDefault = false;
             }
-            catch (Exception e) { Note("Glide couldn’t be installed. " + e.Message); b.Content = label; b.IsEnabled = true; }
+            catch (Exception e) { Note("GlideType couldn’t be installed. " + e.Message); b.Content = label; b.IsEnabled = true; }
         }
 
         async void Remove()
@@ -215,13 +216,13 @@ namespace GlideSetup
             try
             {
                 await Task.Run(delegate { Installer.Uninstall(keep); });
-                Get<TextBlock>("RemoveTitle").Text = "Glide is removed.";
+                Get<TextBlock>("RemoveTitle").Text = "GlideType is removed.";
                 Get<TextBlock>("RemoveText").Text = keep ? "Your settings are saved in case you install it again." : "Nothing is left behind. Thanks for trying it.";
                 Get<CheckBox>("KeepSettings").Visibility = Visibility.Hidden;
                 b.Visibility = Visibility.Collapsed;
                 Get<Button>("CancelBtn").Content = "Close";
             }
-            catch (Exception e) { Get<TextBlock>("RemoveNote").Text = "Glide couldn’t be removed. " + e.Message; b.IsEnabled = true; }
+            catch (Exception e) { Get<TextBlock>("RemoveNote").Text = "GlideType couldn’t be removed. " + e.Message; b.IsEnabled = true; }
         }
 
         // The headline types itself, with the cursor behaving the way the sentence below describes.
