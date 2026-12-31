@@ -8,7 +8,7 @@ using System.Threading;
 using System.Windows.Forms;
 using Microsoft.Win32;
 
-namespace Glide
+namespace GlideType
 {
     static class Program
     {
@@ -23,17 +23,17 @@ namespace Glide
         static void Main(string[] args)
         {
             EventWaitHandle quit;
-            try { quit = new EventWaitHandle(false, EventResetMode.AutoReset, "Glide.Quit"); }
+            try { quit = new EventWaitHandle(false, EventResetMode.AutoReset, "GlideType.Quit"); }
             catch (UnauthorizedAccessException)
             {
-                MessageBox.Show("Glide is already running as administrator. Use its tray icon to quit it first.", "Glide");
+                MessageBox.Show("GlideType is already running as administrator. Use its tray icon to quit it first.", "GlideType");
                 return;
             }
             if (Array.IndexOf(args, "--quit") >= 0) { quit.Set(); return; }
             if (Array.IndexOf(args, "--report") >= 0)
             {
                 EventWaitHandle ask;
-                if (EventWaitHandle.TryOpenExisting("Glide.Report", out ask)) ask.Set();
+                if (EventWaitHandle.TryOpenExisting("GlideType.Report", out ask)) ask.Set();
                 else { Settings.Load(); Report.Open(false); }
                 return;
             }
@@ -42,10 +42,10 @@ namespace Glide
                 Report.Error = "CRASH " + e.ExceptionObject;
                 try { Report.Write(true); } catch (Exception) { }
             };
-            // Opening Glide again (say, from the Start menu) points to the copy that is already running.
-            var show = new EventWaitHandle(false, EventResetMode.AutoReset, "Glide.Show");
+            // Opening GlideType again (say, from the Start menu) points to the copy that is already running.
+            var show = new EventWaitHandle(false, EventResetMode.AutoReset, "GlideType.Show");
             bool first;
-            _mutex = new Mutex(true, "Glide.Instance", out first);
+            _mutex = new Mutex(true, "GlideType.Instance", out first);
             if (!first)
             {
                 // "Restart as administrator" starts us while the old copy is still closing.
@@ -60,7 +60,7 @@ namespace Glide
             Application.EnableVisualStyles();
 
             StreamWriter log = Array.IndexOf(args, "--log") >= 0
-                ? new StreamWriter(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "glide.log")) : null;
+                ? new StreamWriter(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "glidetype.log")) : null;
             _tracker = new Tracker(log);
             _overlay = new Overlay(_tracker, Array.IndexOf(args, "--capturable") >= 0);
 
@@ -69,7 +69,7 @@ namespace Glide
             foreach (uint ev in new uint[] { 0x0003, 0x8005, 0x800B, 0x8014 }) // foreground, focus, location, text selection
                 hooks.Add(Native.SetWinEventHook(ev, ev, IntPtr.Zero, _hookProc, 0, 0, 0x2)); // out of context, skip own process
 
-            _tray = new NotifyIcon { Icon = MakeIcon(), Text = "Glide", Visible = true, ContextMenuStrip = new ContextMenuStrip() };
+            _tray = new NotifyIcon { Icon = MakeIcon(), Text = "GlideType", Visible = true, ContextMenuStrip = new ContextMenuStrip() };
             _tray.ContextMenuStrip.Opening += delegate(object s, System.ComponentModel.CancelEventArgs e) { e.Cancel = false; BuildMenu(); };
             _tray.MouseUp += delegate(object s, MouseEventArgs e) { if (e.Button == MouseButtons.Left) OpenPanel(); };
             BuildMenu();
@@ -81,7 +81,7 @@ namespace Glide
 
             ThreadPool.RegisterWaitForSingleObject(show, delegate { ui.Post(delegate { OpenPanel(); }, null); }, null, -1, false);
 
-            var report = new EventWaitHandle(false, EventResetMode.AutoReset, "Glide.Report");
+            var report = new EventWaitHandle(false, EventResetMode.AutoReset, "GlideType.Report");
             ThreadPool.RegisterWaitForSingleObject(report, delegate { ui.Post(delegate { Report.Open(true); }, null); }, null, -1, false);
 
             Updates.Start(ui);
@@ -115,9 +115,9 @@ namespace Glide
         {
             ToolStripItemCollection m = _tray.ContextMenuStrip.Items;
             m.Clear();
-            m.Add(Item("Glide on", Settings.Enabled, delegate { Set(delegate { Settings.Enabled = !Settings.Enabled; }); }));
+            m.Add(Item("GlideType on", Settings.Enabled, delegate { Set(delegate { Settings.Enabled = !Settings.Enabled; }); }));
             m.Add(Item("All settings", false, OpenSettings));
-            if (Updates.Available != null) m.Add(Item("Get Glide " + Updates.Available, false, Updates.OpenPage));
+            if (Updates.Available != null) m.Add(Item("Get GlideType " + Updates.Available, false, Updates.OpenPage));
             m.Add(new ToolStripSeparator());
             m.Add(Item("Quit", false, Application.Exit));
         }
@@ -144,8 +144,8 @@ namespace Glide
             }
         }
 
-        public static bool AutoStart() { using (RegistryKey k = Registry.CurrentUser.OpenSubKey(RunKey)) return k != null && k.GetValue("Glide") != null; }
-        static void WriteAutoStart() { using (RegistryKey k = Registry.CurrentUser.CreateSubKey(RunKey)) k.SetValue("Glide", "\"" + Application.ExecutablePath + "\""); }
+        public static bool AutoStart() { using (RegistryKey k = Registry.CurrentUser.OpenSubKey(RunKey)) return k != null && k.GetValue("GlideType") != null; }
+        static void WriteAutoStart() { using (RegistryKey k = Registry.CurrentUser.CreateSubKey(RunKey)) k.SetValue("GlideType", "\"" + Application.ExecutablePath + "\""); }
         static void RefreshAutoStart() { if (AutoStart()) WriteAutoStart(); } // keeps working if the folder is moved
 
         public static void ToggleAutoStart()
@@ -154,10 +154,10 @@ namespace Glide
             if (Native.GetCurrentPackageFullName(ref len, null) != 15700)
             {
                 // Started from inside a packaged app: Windows would keep our registry change private to it.
-                MessageBox.Show("Quit Glide, open Glide.exe from File Explorer, then turn this on.", "Glide");
+                MessageBox.Show("Quit GlideType, open GlideType.exe from File Explorer, then turn this on.", "GlideType");
                 return;
             }
-            if (AutoStart()) using (RegistryKey k = Registry.CurrentUser.OpenSubKey(RunKey, true)) k.DeleteValue("Glide", false);
+            if (AutoStart()) using (RegistryKey k = Registry.CurrentUser.OpenSubKey(RunKey, true)) k.DeleteValue("GlideType", false);
             else WriteAutoStart();
         }
 

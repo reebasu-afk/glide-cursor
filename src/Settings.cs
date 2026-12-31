@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
 
-namespace Glide
+namespace GlideType
 {
     /// <summary>Plain-text settings stored next to the exe.</summary>
     static class Settings
@@ -19,7 +19,7 @@ namespace Glide
         public static volatile string Color = "blue"; // blue | accent | text | #RRGGBB
         public static volatile HashSet<string> Excluded = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
-        static readonly string FilePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "glide.ini");
+        static readonly string FilePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "glidetype.ini");
         static readonly System.Globalization.CultureInfo Inv = System.Globalization.CultureInfo.InvariantCulture;
 
         public static void Load()

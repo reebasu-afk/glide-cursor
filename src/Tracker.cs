@@ -5,7 +5,7 @@ using System.IO;
 using System.Runtime.InteropServices;
 using System.Threading;
 
-namespace Glide
+namespace GlideType
 {
     /// <summary>What the overlay should show. Written by the tracker, read by the renderer.</summary>
     struct Target
@@ -205,7 +205,7 @@ namespace Glide
 
         static bool IsShell(string n)
         {
-            return n == "" || n == "explorer" || n == "Glide" || n == "ShellExperienceHost" || n == "ShellHost" || n == "StartMenuExperienceHost" || n == "SearchHost";
+            return n == "" || n == "explorer" || n == "GlideType" || n == "ShellExperienceHost" || n == "ShellHost" || n == "StartMenuExperienceHost" || n == "SearchHost";
         }
 
         static string NameOf(IntPtr h)

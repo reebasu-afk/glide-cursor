@@ -1,6 +1,6 @@
 using System;
 
-namespace Glide
+namespace GlideType
 {
     /// <summary>
     /// Last resort for apps (such as the native Discord client) that say which text box has focus but

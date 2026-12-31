@@ -5,7 +5,7 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Windows.Forms;
 
-namespace Glide
+namespace GlideType
 {
     /// <summary>
     /// Looks up the number of the newest release on GitHub. It sends nothing about the user, and never downloads
@@ -13,7 +13,7 @@ namespace Glide
     /// </summary>
     static class Updates
     {
-        const string Page = "https://github.com/reebasu-afk/glide-cursor/releases/latest";
+        const string Page = "https://github.com/reebasu-afk/glidetype/releases/latest";
         static string _address = Page; // tests point this at a local server
         static SynchronizationContext _ui;
         static System.Windows.Forms.Timer _timer;
@@ -77,7 +77,7 @@ namespace Glide
         {
             var r = (HttpWebRequest)WebRequest.Create(_address);
             r.Method = "HEAD";
-            r.UserAgent = "Glide";
+            r.UserAgent = "GlideType";
             r.Timeout = 10000;
             using (WebResponse a = r.GetResponse())
             {
@@ -91,7 +91,7 @@ namespace Glide
         public static void OpenPage()
         {
             try { Process.Start(new ProcessStartInfo(Page) { UseShellExecute = true }); }
-            catch (Exception e) { MessageBox.Show("The download page couldn't be opened. " + e.Message + "\n\n" + Page, "Glide"); }
+            catch (Exception e) { MessageBox.Show("The download page couldn't be opened. " + e.Message + "\n\n" + Page, "GlideType"); }
         }
     }
 }

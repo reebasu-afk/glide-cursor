@@ -4,7 +4,7 @@ using System.Runtime.InteropServices;
 using System.Threading;
 using System.Windows.Forms;
 
-namespace Glide
+namespace GlideType
 {
     /// <summary>Critically damped spring, solved exactly, so it behaves the same at any refresh rate.</summary>
     struct Spring
@@ -54,9 +54,9 @@ namespace Glide
         void Loop()
         {
             // LAYERED | TRANSPARENT | TOPMOST | TOOLWINDOW | NOACTIVATE
-            CreateHandle(new CreateParams { Caption = "Glide caret", Style = unchecked((int)0x80000000), ExStyle = 0x80000 | 0x20 | 0x8 | 0x80 | 0x8000000 });
+            CreateHandle(new CreateParams { Caption = "GlideType caret", Style = unchecked((int)0x80000000), ExStyle = 0x80000 | 0x20 | 0x8 | 0x80 | 0x8000000 });
             // Hide our own drawing from screen reads, so the tracker sees what the app really shows underneath.
-            // The user can turn this off to show Glide in a recording or a call.
+            // The user can turn this off to show GlideType in a recording or a call.
             ApplyHiding();
             _dc = Native.CreateCanvas(CanvasW, CanvasH, out _bits);
 

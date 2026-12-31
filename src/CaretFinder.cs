@@ -2,7 +2,7 @@ using System;
 using System.Runtime.InteropServices;
 using Interop.UIAutomationClient;
 
-namespace Glide
+namespace GlideType
 {
     struct Caret { public int X, Y, W, H; public string Source; }
 

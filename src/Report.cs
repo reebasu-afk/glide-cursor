@@ -5,10 +5,10 @@ using System.IO;
 using System.Text;
 using System.Windows.Forms;
 
-namespace Glide
+namespace GlideType
 {
     /// <summary>
-    /// A short text file that shows why Glide has no effect on someone's PC. It names the apps where a
+    /// A short text file that shows why GlideType has no effect on someone's PC. It names the apps where a
     /// cursor was looked for, and never contains anything that was typed.
     /// </summary>
     static class Report
@@ -18,7 +18,7 @@ namespace Glide
         public static volatile int Drawn, Failed, LastError;
         public static volatile string Exclusion = "off", Recovery = "not needed", Error = "none";
 
-        public static string FilePath { get { return Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "glide-report.txt"); } }
+        public static string FilePath { get { return Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "glidetype-report.txt"); } }
 
         public static void Count(string what)
         {
@@ -33,8 +33,8 @@ namespace Glide
         public static void Write(bool running)
         {
             var s = new StringBuilder();
-            s.AppendLine("Glide " + typeof(Report).Assembly.GetName().Version + " report. Lists app names, never what you type.").AppendLine();
-            s.AppendLine("Glide running: " + (running ? "yes" : "NO"));
+            s.AppendLine("GlideType " + typeof(Report).Assembly.GetName().Version + " report. Lists app names, never what you type.").AppendLine();
+            s.AppendLine("GlideType running: " + (running ? "yes" : "NO"));
             s.AppendLine("Windows: " + Environment.OSVersion.Version + ", .NET " + Environment.Version);
             foreach (Screen c in Screen.AllScreens) s.AppendLine("Screen: " + c.Bounds + (c.Primary ? " main" : ""));
             s.AppendLine("Remote session: " + SystemInformation.TerminalServerSession);
@@ -56,7 +56,7 @@ namespace Glide
         public static void Open(bool running)
         {
             try { Write(running); Process.Start("notepad.exe", "\"" + FilePath + "\""); }
-            catch (Exception e) { MessageBox.Show("The report couldn't be written. " + e.Message, "Glide"); }
+            catch (Exception e) { MessageBox.Show("The report couldn't be written. " + e.Message, "GlideType"); }
         }
     }
 }

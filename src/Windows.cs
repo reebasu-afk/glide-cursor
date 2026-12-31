@@ -14,7 +14,7 @@ using System.Windows.Media;
 using System.Windows.Shapes;
 using Path = System.Windows.Shapes.Path;
 
-namespace Glide
+namespace GlideType
 {
     static class Ui
     {
@@ -103,8 +103,8 @@ namespace Glide
             if (Updates.Available != null)
             {
                 Get<Border>("UpdateRow").Visibility = Visibility.Visible;
-                Get<TextBlock>("UpdateText").Text = "Glide " + Updates.Available + " is available";
-                AutomationProperties.SetName(Get<Button>("Update"), "Get Glide " + Updates.Available);
+                Get<TextBlock>("UpdateText").Text = "GlideType " + Updates.Available + " is available";
+                AutomationProperties.SetName(Get<Button>("Update"), "Get GlideType " + Updates.Available);
             }
             if (_app == "") Get<Border>("AppRow").Visibility = Visibility.Collapsed;
             else Get<TextBlock>("AppName").Text = "Use in " + Ui.Friendly(_app);
@@ -188,7 +188,7 @@ namespace Glide
         }
     }
 
-    /// <summary>Everything else: fine control over the feel, and how Glide runs.</summary>
+    /// <summary>Everything else: fine control over the feel, and how GlideType runs.</summary>
     sealed class SettingsWindow
     {
         static SettingsWindow _open;
@@ -285,18 +285,18 @@ namespace Glide
             foreach (string s in Settings.Excluded)
             {
                 string app = s;
-                Button b = Ui.Tile(_w, "Quiet", Ui.Friendly(app) + "  ×", "Turn Glide back on in " + app, false, delegate { Program.Exclude(app, false); Refresh(); });
+                Button b = Ui.Tile(_w, "Quiet", Ui.Friendly(app) + "  ×", "Turn GlideType back on in " + app, false, delegate { Program.Exclude(app, false); Refresh(); });
                 b.Background = Brushes.White; b.Margin = new Thickness(0, 0, 8, 0);
                 off.Children.Add(b);
             }
-            Get<TextBlock>("OffLabel").Text = Settings.Excluded.Count == 0 ? "On in every app. To turn it off in one, click the Glide icon while you are using that app." : "Turned off in";
+            Get<TextBlock>("OffLabel").Text = Settings.Excluded.Count == 0 ? "On in every app. To turn it off in one, click the GlideType icon while you are using that app." : "Turned off in";
             DrawFilm();
         }
 
         void ShowUpdate()
         {
             string v = Updates.Available;
-            Get<Button>("UpdateBtn").Content = v != null ? "Get Glide " + v : "Check now";
+            Get<Button>("UpdateBtn").Content = v != null ? "Get GlideType " + v : "Check now";
             Get<TextBlock>("UpdateText").Text = v != null ? "" : Updates.Status != "" ? Updates.Status : "Version " + Updates.CurrentText;
         }
 
